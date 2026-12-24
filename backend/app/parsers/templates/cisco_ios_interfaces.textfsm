@@ -1,0 +1,25 @@
+# TextFSM template for extracting Cisco IOS interface blocks.
+Value Required INTERFACE (\S+)
+Value DESCRIPTION (.+?)
+Value IP_ADDR (\d{1,3}(?:\.\d{1,3}){3})
+Value SUBNET_MASK (\d{1,3}(?:\.\d{1,3}){3})
+Value ACCESS_GROUP_IN (\S+)
+Value ACCESS_GROUP_OUT (\S+)
+Value ADMIN_SHUTDOWN (shutdown)
+Value NO_SHUTDOWN (no shutdown)
+
+Start
+  ^interface\s+${INTERFACE}\s*$$ -> InInterface
+  ^end\s*$$ -> End
+
+InInterface
+  ^\s+description\s+${DESCRIPTION}\s*$$
+  ^\s+ip\s+address\s+${IP_ADDR}\s+${SUBNET_MASK}
+  ^\s+ip\s+access-group\s+${ACCESS_GROUP_IN}\s+in\s*$$
+  ^\s+ip\s+access-group\s+${ACCESS_GROUP_OUT}\s+out\s*$$
+  ^\s+${NO_SHUTDOWN}\s*$$
+  ^\s+${ADMIN_SHUTDOWN}\s*$$
+  ^! -> Record Start
+  ^interface\s+ -> Continue.Record
+  ^interface\s+${INTERFACE}\s*$$ -> InInterface
+  ^end\s*$$ -> Record End

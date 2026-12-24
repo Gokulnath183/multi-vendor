@@ -1,0 +1,82 @@
+#config-version=FG100F-7.2.5-FW-build1517:opmode=0:vdom=0:user=admin
+# Sample Fortinet FortiGate Perimeter Firewall Configuration (Intentionally Insecure)
+config system global
+    set hostname "FG-PERIMETER-01"
+    set admintimeout 60
+    set admin-sport 443
+    set admin-ssh-port 22
+    set strong-crypto disable
+end
+config system admin
+    edit "admin"
+        set accprofile "super_admin"
+        set vdom "root"
+    next
+    edit "contractor"
+        set accprofile "super_admin"
+        set vdom "root"
+    next
+end
+config system interface
+    edit "port1"
+        set vdom "root"
+        set ip 203.0.113.2 255.255.255.252
+        set allowaccess ping https ssh http telnet snmp
+        set alias "WAN-Uplink"
+    next
+    edit "port2"
+        set vdom "root"
+        set ip 10.20.0.1 255.255.255.0
+        set allowaccess ping https ssh http telnet
+        set alias "Internal-LAN"
+    next
+    edit "port3"
+        set vdom "root"
+        set ip 10.20.50.1 255.255.255.0
+        set status up
+        set allowaccess ping
+        set alias "Unused-DMZ"
+    next
+end
+config system password-policy
+    set status disable
+end
+config system snmp sysinfo
+    set status enable
+end
+config system snmp community
+    edit 1
+        set name "public"
+        set status enable
+        set query-v1-status enable
+        set query-v2c-status enable
+    next
+end
+config firewall policy
+    edit 1
+        set name "Allow-All-Outbound"
+        set srcintf "port2"
+        set dstintf "port1"
+        set action accept
+        set srcaddr "all"
+        set dstaddr "all"
+        set service "ALL"
+        set schedule "always"
+        set logtraffic disable
+        set nat enable
+    next
+    edit 2
+        set name "Permissive-Inbound-Rule"
+        set srcintf "port1"
+        set dstintf "port2"
+        set action accept
+        set srcaddr "all"
+        set dstaddr "all"
+        set service "ALL"
+        set schedule "always"
+        set logtraffic disable
+    next
+end
+config log syslogd setting
+    set status disable
+end
